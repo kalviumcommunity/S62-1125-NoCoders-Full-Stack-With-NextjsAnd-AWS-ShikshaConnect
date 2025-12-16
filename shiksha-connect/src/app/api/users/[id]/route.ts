@@ -15,12 +15,14 @@ export async function GET(
       );
     }
 
+    // Fetch user
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: {
         id: true,
         name: true,
         email: true,
+        role: true,
         createdAt: true,
       },
     });
@@ -32,12 +34,16 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      user,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        user,
+      },
+      { status: 200 }
+    );
   } catch (error) {
-    console.error("GET /users/[id] error:", error);
+    console.error("GET /api/users/[id] error:", error);
+
     return NextResponse.json(
       { success: false, message: "Server error" },
       { status: 500 }

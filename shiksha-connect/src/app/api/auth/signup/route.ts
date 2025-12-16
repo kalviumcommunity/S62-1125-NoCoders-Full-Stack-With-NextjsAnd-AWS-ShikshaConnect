@@ -6,6 +6,7 @@ export async function POST(req: Request) {
   try {
     const { name, email, password } = await req.json();
 
+    // Basic validation
     if (!name || !email || !password) {
       return NextResponse.json(
         { success: false, message: "Name, email, and password are required" },
@@ -13,10 +14,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = email.trim().toLowerCase();
 
+    // Check if user already exists
     const existingUser = await prisma.user.findUnique({
-      where: { email: normalizedEmail }
+      where: { email: normalizedEmail },
     });
 
     if (existingUser) {
@@ -26,39 +28,43 @@ export async function POST(req: Request) {
       );
     }
 
+    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // Create user (default role: user)
     const newUser = await prisma.user.create({
       data: {
-        name,
+        name: name.trim(),
         email: normalizedEmail,
-        password: hashedPassword
+        password: hashedPassword,
+        role: "user", // ⭐ auto-assign default role
       },
       select: {
         id: true,
         name: true,
         email: true,
-        createdAt: true
-      }
+        role: true,
+        createdAt: true,
+      },
     });
 
     return NextResponse.json(
       {
         success: true,
         message: "Signup successful",
-        user: newUser
+        user: newUser,
       },
       { status: 201 }
     );
 
-  } catch (error) {
+  } catch (error: any) {
     console.error("Signup error:", error);
 
     return NextResponse.json(
       {
         success: false,
         message: "Signup failed",
-        error: error instanceof Error ? error.message : "Unknown error"
+        error: error.message ?? "Unknown error",
       },
       { status: 500 }
     );

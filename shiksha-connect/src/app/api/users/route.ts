@@ -8,20 +8,24 @@ export async function GET() {
         id: true,
         name: true,
         email: true,
+        role: true,
         createdAt: true,
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: { id: "asc" },
     });
 
-    return NextResponse.json({
-      success: true,
-      count: users.length,
-      users,
-    });
-  } catch (error) {
-    console.error("GET /users error:", error);
     return NextResponse.json(
-      { success: false, message: "Failed to fetch users" },
+      {
+        success: true,
+        users,
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("GET /api/users error:", error);
+
+    return NextResponse.json(
+      { success: false, message: "Server error" },
       { status: 500 }
     );
   }
